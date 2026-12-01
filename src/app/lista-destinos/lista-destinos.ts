@@ -1,107 +1,196 @@
-import { Component } from '@angular/core';
-import { NgFor } from '@angular/common';
-import { DestinoViaje as DestinoViajeComponent } from '../destino-viaje/destino-viaje';
-import { DestinoViaje } from '../models/destino-viaje.models';
-import { FormDestinoViaje } from '../form-destino-viaje/form-destino-viaje';
-import { DestinosApiClient } from '../destinos-api-client';
+import { Component, OnDestroy } from '@angular/core';
+
+import {
+  NgFor,
+  AsyncPipe,
+  KeyValuePipe
+} from '@angular/common';
+
 import { Store } from '@ngrx/store';
-import { agregarDestino, elegirFavorito } from '../models/destinos-viajes.actions';
-import { DestinosViajesState } from '../models/destinos-viajes-state.model';
-import { resetVotes } from '../models/destinos-viajes.actions';
+
+import { Observable, Subscription } from 'rxjs';
+
+import { DestinoViaje as DestinoViajeComponent } from '../destino-viaje/destino-viaje';
+
+import { DestinoViaje } from '../models/destino-viaje.models';
+
+import { FormDestinoViaje } from '../form-destino-viaje/form-destino-viaje';
+
+import { DestinosApiClient } from '../destinos-api-client';
+
+import {
+  resetVotes
+} from '../models/destinos-viajes.actions';
+
+import {
+  DestinosViajesState
+} from '../models/destinos-viajes-state.model';
+
+import {
+  TrackingState
+} from '../models/tracking.reducer';
+
+interface AppState {
+  destinos: DestinosViajesState;
+  tracking: TrackingState;
+}
 
 @Component({
   selector: 'app-lista-destinos',
-  imports: [DestinoViajeComponent, NgFor, FormDestinoViaje],
+  standalone: true,
+  imports: [
+    DestinoViajeComponent,
+    NgFor,
+    FormDestinoViaje,
+    AsyncPipe,
+    KeyValuePipe
+  ],
   templateUrl: './lista-destinos.html',
   styleUrl: './lista-destinos.css'
 })
-export class ListaDestinos {
+export class ListaDestinos implements OnDestroy {
 
   updates: string[] = [];
 
+  destinosSeleccionados: string[] = [];
+
+  destinoFavorito: string = '';
+
+  destinos: DestinoViaje[] = [];
+
+  contadores$: Observable<Record<string, number>>;
+
+  private suscripciones = new Subscription();
+
   constructor(
-  private destinosApiClient: DestinosApiClient,
-  private store: Store<{ destinos: DestinosViajesState }>
-) {
+    private destinosApiClient: DestinosApiClient,
+    private store: Store<AppState>
+  ) {
 
-    this.store.select(estado => estado.destinos.favorito)
-    .subscribe(favorito => {
+    // Contadores reactivos de clics
 
-      if (favorito !== null) {
-        this.updates.push('Se ha elegido a ' + favorito.nombre);
-      }
+    this.contadores$ = this.store.select(
+      estado => estado.tracking.contadores
+    );
 
-    });
+    // Seguimiento del favorito
 
-    this.store.select(estado => estado.destinos.items)
-    .subscribe(destinos => {
-      this.destinos = destinos;
-      console.log('Listado actualizado desde NgRx:', destinos);
-    });
+    this.suscripciones.add(
+
+      this.store.select(
+        estado => estado.destinos.favorito
+      ).subscribe(favorito => {
+
+        if (favorito !== null) {
+
+          this.destinoFavorito = favorito.nombre;
+
+          this.updates.push(
+            'Se ha elegido a ' + favorito.nombre
+          );
+
+        } else {
+
+          this.destinoFavorito = '';
+
+        }
+
+      })
+
+    );
+
+    // Actualización de destinos
+
+    this.suscripciones.add(
+
+      this.store.select(
+        estado => estado.destinos.items
+      ).subscribe(destinos => {
+
+        this.destinos = destinos;
+
+        console.log(
+          'Listado actualizado desde NgRx:',
+          destinos
+        );
+
+      })
+
+    );
+
+  }
+
+  agregar(destino: DestinoViaje): void {
+
+    this.destinosApiClient.agregar(destino);
+
+    this.updates.push(
+      'Se ha agregado ' + destino.nombre
+    );
+
+  }
+
+  seleccionarDestino(nombre: string): void {
+
+    this.destinoFavorito = nombre;
+
+    this.destinosSeleccionados.push(nombre);
+
+    const destino = this.destinos.find(
+      d => d.nombre === nombre
+    );
+
+    if (destino) {
+
+      this.destinosApiClient.elegir(destino);
+
+    }
+
+    console.log(
+      'Destino seleccionado:',
+      nombre
+    );
+
+  }
+
+  eliminarDestino(nombre: string): void {
+
+    this.destinosApiClient.eliminar(nombre);
+
+    this.destinosSeleccionados =
+      this.destinosSeleccionados.filter(
+        destino => destino !== nombre
+      );
+
+    if (this.destinoFavorito === nombre) {
+
+      this.destinoFavorito = '';
+
+    }
+
+    console.log(
+      'Destino eliminado:',
+      nombre
+    );
 
   }
 
   reiniciarVotos(): void {
-    this.store.dispatch(resetVotes());
-    this.updates.push('Se han reiniciado todos los votos');
+
+    this.store.dispatch(
+      resetVotes()
+    );
+
+    this.updates.push(
+      'Se han reiniciado todos los votos'
+    );
+
   }
-  
-  destinos: DestinoViaje[] = [
-    new DestinoViaje(
-      'Barcelona',
-      'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600'
-    ),
-    new DestinoViaje(
-      'Buenos Aires',
-      'https://images.unsplash.com/photo-1589909202802-8f4aadce1849?w=600'
-    ),
-    new DestinoViaje(
-      'Lima',
-      'https://images.unsplash.com/photo-1531968455001-5c5272a41129?w=600'
-    ),
-    new DestinoViaje(
-      'Barranquilla',
-      'https://images.unsplash.com/photo-1512813195386-6cf811ad3542?w=600'
-    )
-  ];
 
-    destinosSeleccionados: string[] = [];
-    destinoFavorito: string = '';
+  ngOnDestroy(): void {
 
+    this.suscripciones.unsubscribe();
 
-      agregar(destino: DestinoViaje): void {
-        this.destinosApiClient.agregar(destino);
-
-        this.updates.push('Se ha agregado ' + destino.nombre);
-      }
-
-      seleccionarDestino(nombre: string): void {
-        this.destinoFavorito = nombre;
-        this.destinosSeleccionados.push(nombre);
-
-        const destino = this.destinos.find(d => d.nombre === nombre);
-
-        if (destino) {
-          this.destinosApiClient.elegir(destino);
-        }
-
-        console.log('Destino seleccionado:', nombre);
-      }
-
-      eliminarDestino(nombre: string): void {
-        this.destinosApiClient.eliminar(nombre);
-
-        this.destinosSeleccionados =
-          this.destinosSeleccionados.filter(
-            destino => destino !== nombre
-          );
-
-        if (this.destinoFavorito === nombre) {
-          this.destinoFavorito = '';
-        }
-
-        console.log('Destino eliminado:', nombre);
-      }
-
+  }
 
 }

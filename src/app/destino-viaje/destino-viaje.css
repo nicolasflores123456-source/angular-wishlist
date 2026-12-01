@@ -29,3 +29,18 @@
   color: #243447;
   margin-bottom: 0;
 }
+
+/* Animación del destino favorito */
+.card {
+  transition:
+    background-color 1.5s ease,
+    border-color 1.5s ease,
+    box-shadow 1.5s ease,
+    transform 0.3s ease;
+}
+
+.card.tarjeta-favorita {
+  background-color: #d4f5f0;
+  box-shadow: 0 6px 20px rgba(0, 128, 128, 0.3);
+  border: 2px solid #20b2aa;
+}

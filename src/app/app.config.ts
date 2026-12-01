@@ -32,6 +32,11 @@ import {
 
 import { CustomTranslationLoader } from './translation-loader';
 
+import { provideMapboxGL } from 'ngx-mapbox-gl';
+import { MAPBOX_ACCESS_TOKEN } from './config/mapbox-token';
+
+import { trackingReducer } from './models/tracking.reducer';
+
 export const appConfig: ApplicationConfig = {
 
   providers: [
@@ -42,6 +47,10 @@ export const appConfig: ApplicationConfig = {
 
     provideHttpClient(),
 
+    provideMapboxGL({
+      accessToken: MAPBOX_ACCESS_TOKEN
+    }),
+
     {
       provide: APP_CONFIG,
       useValue: APP_CONFIG_VALUE
@@ -49,7 +58,8 @@ export const appConfig: ApplicationConfig = {
 
     // Configuración de NgRx
     provideStore({
-      destinos: destinosViajesReducer
+      destinos: destinosViajesReducer,
+      tracking: trackingReducer
     }),
 
     provideEffects(DestinosViajesEffects),

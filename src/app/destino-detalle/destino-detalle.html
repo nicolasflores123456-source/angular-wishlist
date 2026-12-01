@@ -1,1 +1,38 @@
-<p>destino-detalle works!</p>
+<div class="container mt-4 mb-5">
+
+  <h2 class="text-center mb-3">
+    Mapa interactivo de destinos turísticos
+  </h2>
+
+  <p class="text-center text-muted">
+    Explora Barcelona y haz clic en el marcador para obtener información.
+  </p>
+
+  <div class="contenedor-mapa">
+
+    <mgl-map
+      [style]="estiloMapa"
+      [zoom]="zoom"
+      [center]="coordenadas">
+
+      <mgl-marker [lngLat]="coordenadas">
+
+        <button
+          type="button"
+          class="marcador-personalizado"
+          (click)="mostrarMensaje()"
+          aria-label="Mostrar información de Barcelona">
+          📍
+        </button>
+
+      </mgl-marker>
+
+    </mgl-map>
+
+  </div>
+
+  <div class="alert alert-info mt-3 text-center">
+    Haz clic en el marcador del mapa para mostrar un mensaje.
+  </div>
+
+</div>

@@ -1,0 +1,32 @@
+version: 2.1
+
+jobs:
+  pruebas-y-compilacion:
+    docker:
+      - image: cimg/node:24.21-browsers
+
+    working_directory: ~/angular-wishlist
+
+    steps:
+      - checkout
+
+      - run:
+          name: Instalar dependencias
+          command: npm ci
+
+      - run:
+          name: Preparar configuración de Mapbox
+          command: node scripts/setup-mapbox.mjs
+
+      - run:
+          name: Ejecutar pruebas unitarias
+          command: npm test -- --watch=false
+
+      - run:
+          name: Compilar aplicación Angular
+          command: npm run build
+
+workflows:
+  validacion-angular:
+    jobs:
+      - pruebas-y-compilacion

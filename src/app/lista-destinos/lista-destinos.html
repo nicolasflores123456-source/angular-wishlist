@@ -1,18 +1,17 @@
 <!-- Formulario para agregar destinos -->
+
 <app-form-destino-viaje
   (onItemAdded)="agregar($event)">
 </app-form-destino-viaje>
 
-<!-- Lista de destinos turísticos -->
-<ul class="row list-unstyled mt-4">
 
-  <!-- Lista de destinos turísticos -->
+<!-- Lista de destinos turísticos -->
+
 <ul class="row list-unstyled mt-4 g-4">
 
   <li
     *ngFor="let destino of destinos; let i = index"
-    class="col-md-4 d-flex flex-column"
-  >
+    class="col-md-4 d-flex flex-column">
 
     <app-destino-viaje
       [nombre]="destino.nombre"
@@ -30,7 +29,9 @@
         type="button"
         class="btn btn-danger btn-sm"
         (click)="eliminarDestino(destino.nombre)">
+
         Eliminar
+
       </button>
 
     </div>
@@ -39,11 +40,12 @@
 
 </ul>
 
-</ul>
 
 <hr class="my-4">
 
+
 <!-- Destinos seleccionados -->
+
 <div class="container mt-4">
 
   <h3>Destinos seleccionados</h3>
@@ -53,10 +55,12 @@
     <li
       *ngFor="let nombre of destinosSeleccionados"
       class="list-group-item">
+
       {{ nombre }}
+
     </li>
-    
-    </ul>
+
+  </ul>
 
   <div class="text-center my-4">
 
@@ -64,14 +68,20 @@
       type="button"
       class="btn btn-warning"
       (click)="reiniciarVotos()">
+
       Reiniciar todos los votos
+
     </button>
 
   </div>
 
 </div>
 
+
 <hr class="my-4">
+
+
+<!-- Actividad existente -->
 
 <div class="container mt-4">
 
@@ -88,5 +98,58 @@
     </li>
 
   </ul>
+
+</div>
+
+
+<hr class="my-4">
+
+
+<!-- Seguimiento de clics con NgRx -->
+
+<div class="container mt-4 mb-5">
+
+  <h3>Seguimiento de clics del usuario</h3>
+
+  <p class="text-muted">
+    Contadores actualizados automáticamente mediante NgRx.
+  </p>
+
+  @if (contadores$ | async; as contadores) {
+
+    @if ((contadores | keyvalue).length === 0) {
+
+      <div class="alert alert-info">
+
+        Todavía no se han registrado clics.
+
+      </div>
+
+    } @else {
+
+      <ul class="list-group">
+
+        @for (contador of contadores | keyvalue; track contador.key) {
+
+          <li
+            class="list-group-item d-flex justify-content-between align-items-center">
+
+            <span>
+              {{ contador.key }}
+            </span>
+
+            <span class="badge bg-primary rounded-pill">
+              {{ contador.value }}
+            </span>
+
+          </li>
+
+        }
+
+      </ul>
+
+    }
+
+  }
 
 </div>
